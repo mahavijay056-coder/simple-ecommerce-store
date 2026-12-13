@@ -75,15 +75,31 @@ footer{text-align:center;background:#25245c;color:white;padding:22px;margin-top:
 </footer>
 
 <script>
-const products=[
-{id:1,name:"Wireless Headphones",price:999,icon:"🎧"},
-{id:2,name:"Smart Watch",price:1499,icon:"⌚"},
-{id:3,name:"Running Shoes",price:1199,icon:"👟"},
-{id:4,name:"Backpack",price:799,icon:"🎒"},
-{id:5,name:"Camera",price:2499,icon:"📷"},
-{id:6,name:"Sunglasses",price:499,icon:"🕶️"}
-];
+let products = [];
+async function loadProducts() {
+    try {
+        const response = await fetch(
+            "http://127.0.0.1:8000/api/products/"
+        );
 
+        if (!response.ok) {
+            throw new Error("Unable to load products");
+        }
+
+        products = await response.json();
+
+        products = products.map(p => ({
+            ...p,
+            icon: "🛍️"
+        }));
+
+        showProducts();
+
+    } catch (error) {
+        document.getElementById("productList").innerHTML =
+            "<p>Unable to load products. Please start Django server.</p>";
+    }
+}
 let cart=[];
 
 function showProducts(){
@@ -143,7 +159,7 @@ cart=[];
 showCart();
 }
 
-showProducts();
+loadProducts();
 showCart();
 </script>
 </body>
